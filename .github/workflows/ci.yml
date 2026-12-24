@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --group dev
+      - name: Lint
+        run: uv run ruff check app tests
+      - name: Test
+        env:
+          SEC_USER_AGENT: RiskIntelligenceCopilot/ci (ci@example.com)
+          CACHE_DIR: ${{ runner.temp }}/cache
+        run: uv run pytest --maxfail=1
