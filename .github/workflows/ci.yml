@@ -24,4 +24,6 @@ jobs:
         env:
           SEC_USER_AGENT: RiskIntelligenceCopilot/ci (ci@example.com)
           CACHE_DIR: ${{ runner.temp }}/cache
+          INDEX_BACKEND: memory
+          OPENAI_API_KEY: test-key
         run: uv run pytest --maxfail=1

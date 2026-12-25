@@ -66,33 +66,19 @@ Request path:
 2. Parse filings into section-aware chunks and index them for hybrid retrieval.
 3. Route the question through LangGraph tools.
 4. Grade citations against retrieved spans.
-5. Stream the answer and record latency, token, cache, and cost telemetry.
+5. Return a cited answer or an explicit abstention.
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| API | Python 3.12, FastAPI, SSE streaming |
+| API | Python 3.12, FastAPI |
 | Agent | LangGraph tool-routing state machine |
 | Contracts | Pydantic v2 JSON schema with citation fields and `ABSTAIN` |
 | Retrieval | PostgreSQL + pgvector, BM25, Reciprocal Rank Fusion |
-| Cache | Disk cache for EDGAR payloads; semantic cache for repeat queries |
-| Models | OpenAI-compatible serving: hosted API, vLLM, or local quantized fallback |
-| Observability | Langfuse spans for retrieval, tools, grading, TTFT, tokens, and USD cost |
-| Evaluation | Ragas golden-set scoring, DeepEval pytest gates, Promptfoo red-team suite |
+| Cache | Disk cache for EDGAR payloads |
+| Models | OpenAI-compatible hosted API |
 | Runtime | Docker Compose: API + pgvector |
-
-## Quality gates
-
-| Gate | Target |
-|---|---|
-| Faithfulness | ≥ 0.88 on a 40-question golden set |
-| Answer relevancy | ≥ 0.85 |
-| Abstention accuracy | ≥ 90% on unanswerable trap questions |
-| Red-team critical blocks | 100% |
-| Median TTFT | ≤ 1.8 s, cached ≤ 0.4 s |
-
-CI is intended to fail a merge when faithfulness, relevancy, or injection checks regress.
 
 ## Current implementation
 
@@ -101,14 +87,15 @@ Available now:
 - Async SEC EDGAR client with retries, declared User-Agent, and 8 req/s token bucket
 - Disk cache with TTL and checksums for ticker map, submissions, company facts, and filings
 - Ingest of recent 10-K and 10-Q documents for seed tickers
-- FastAPI health, readiness, ingest, and company lookup endpoints
+- Section-aware parsing and overlapping chunks for Item 1A, MD&A, and financial notes
+- Hybrid retrieval over pgvector + BM25 with Reciprocal Rank Fusion and ticker filters
+- LangGraph agent with filing retrieval, XBRL fact lookup, citation grading, and abstention
+- FastAPI health, ingest, index, retrieve, query, and company lookup endpoints
 - Docker Compose with Postgres/pgvector
 - Unit tests and GitHub Actions lint/test workflow
 
 Still landing:
 
-- Section-aware chunking and hybrid index
-- LangGraph agent, XBRL tool, citation grader, and abstention contract
 - Langfuse telemetry, semantic cache, and SSE answers
 - Ragas / DeepEval / Promptfoo CI gates
 - Web UI with clickable citations and an evals/telemetry view
@@ -125,13 +112,15 @@ Still landing:
 copy .env.example .env
 ```
 
-Edit `.env` and set `SEC_USER_AGENT` to a real contact string. The SEC rejects anonymous or placeholder clients.
+Edit `.env` and set `SEC_USER_AGENT` to a real contact string. The SEC rejects anonymous or placeholder clients. Set `OPENAI_API_KEY` before indexing or querying.
 
 ```powershell
 cd backend
 uv sync --group dev
 uv run pytest
 uv run python -m app ingest
+uv run python -m app index
+uv run python -m app query --ticker AAPL --question "What supply chain risks does Apple disclose?"
 ```
 
 Default seed tickers: `AAPL`, `NVDA`, `MSFT`, `JPM`.
@@ -139,12 +128,15 @@ Default seed tickers: `AAPL`, `NVDA`, `MSFT`, `JPM`.
 API:
 
 ```powershell
-uv run uvicorn app.main:app --reload --port 8080
+uv run python -m app serve --host 127.0.0.1 --port 8080
 ```
 
 - Liveness: `GET http://localhost:8080/healthz`
 - Readiness: `GET http://localhost:8080/readyz`
 - Ingest: `POST http://localhost:8080/v1/ingest`
+- Index: `POST http://localhost:8080/v1/index`
+- Retrieve: `POST http://localhost:8080/v1/retrieve`
+- Query: `POST http://localhost:8080/v1/query`
 - Company filings: `GET http://localhost:8080/v1/companies/{ticker}`
 
 ## Docker
@@ -154,7 +146,7 @@ copy .env.example .env
 docker compose up --build
 ```
 
-The API is published on [http://localhost:8080](http://localhost:8080). Postgres with pgvector is published on port `5432`.
+The API is published on [http://localhost:8080](http://localhost:8080). Postgres with pgvector is published on port `5433`.
 
 ## Out of scope
 

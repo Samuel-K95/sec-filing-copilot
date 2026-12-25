@@ -17,12 +17,19 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
     monkeypatch.setenv("SEC_USER_AGENT", "RiskIntelligenceCopilot/test (test@example.com)")
     monkeypatch.setenv("CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("SEC_MAX_REQUESTS_PER_SECOND", "8")
+    monkeypatch.setenv("INDEX_BACKEND", "memory")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     get_settings.cache_clear()
     loaded = Settings(
         sec_user_agent="RiskIntelligenceCopilot/test (test@example.com)",
         cache_dir=tmp_path / "cache",
         sec_max_requests_per_second=8,
         sec_max_retries=3,
+        index_backend="memory",
+        openai_api_key="test-key",
+        embedding_dim=32,
+        chunk_size_tokens=100,
+        chunk_overlap_tokens=10,
     )
     yield loaded
     get_settings.cache_clear()
@@ -58,6 +65,8 @@ def ingest_service(
 def api_client(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("SEC_USER_AGENT", settings.sec_user_agent)
     monkeypatch.setenv("CACHE_DIR", str(settings.cache_dir))
+    monkeypatch.setenv("INDEX_BACKEND", "memory")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     get_settings.cache_clear()
     app = create_app()
     with TestClient(app) as client:
