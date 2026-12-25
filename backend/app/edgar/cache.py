@@ -71,6 +71,12 @@ class DiskCache:
             bytes=len(payload),
         )
 
+    def read(self, key: str) -> bytes | None:
+        data_path, _ = self._paths(key)
+        if not data_path.exists():
+            return None
+        return data_path.read_bytes()
+
     def writable(self) -> bool:
         probe = self.root / ".write_probe"
         try:
