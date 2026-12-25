@@ -1,6 +1,7 @@
-# Local product requirements — keep on disk, never commit
+# Local product requirements and notes — keep on disk, never commit
 PRD - Live US Filing & Risk Intelligence Copilot.pdf
 PRD*.pdf
+PROJECT_OVERVIEW.md
 
 # Secrets and local config
 .env
