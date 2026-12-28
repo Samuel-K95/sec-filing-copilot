@@ -1,25 +1,40 @@
 import Link from "next/link";
-import { ArrowRight, FileText, CheckCircle, Shield, BarChart3, Lock, Zap, FileSearch, Scale } from "lucide-react";
+import { cookies } from "next/headers";
+import { FileText, CheckCircle, Shield, BarChart3, Lock, Zap, FileSearch, Scale } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LandingFooterAction, LandingHeroActions, LandingNav } from "@/components/landing-actions";
 
-export default function Home() {
+async function isSignedIn() {
+  const token = (await cookies()).get("copilot_session")?.value;
+  if (!token) return false;
+  try {
+    const res = await fetch("http://127.0.0.1:8080/v1/auth/me", {
+      headers: { Cookie: `copilot_session=${token}` },
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export default async function Home() {
+  const signedIn = await isSignedIn();
+
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-accent/20 overflow-x-hidden">
       {/* Navigation */}
       <header className="fixed top-0 w-full bg-background/80 backdrop-blur-md z-50 border-b border-border/50 transition-all duration-300">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors duration-500">
               <Scale size={18} />
             </div>
-            <span className="font-bold tracking-tight text-lg">Filing Copilot</span>
-          </div>
+            <span className="font-bold tracking-tight text-lg">Cited</span>
+          </Link>
           <nav className="flex items-center gap-4">
             <ThemeToggle />
-            <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link href="/register" className="text-sm font-medium px-4 py-2 bg-foreground text-background rounded-full hover:opacity-90 transition-opacity">
-              Get Started
-            </Link>
+            <LandingNav signedIn={signedIn} />
           </nav>
         </div>
       </header>
@@ -36,7 +51,7 @@ export default function Home() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
               </span>
-              Live US Filings
+              Cited
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100 max-w-4xl mx-auto leading-tight">
@@ -48,13 +63,7 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-              <Link href="/register" className="w-full sm:w-auto px-8 py-4 bg-accent text-white rounded-full font-medium hover:shadow-lg hover:shadow-accent/20 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 group">
-                Open Chat Workspace
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link href="/login" className="w-full sm:w-auto px-8 py-4 bg-card text-foreground border border-border rounded-full font-medium hover:bg-muted transition-colors flex items-center justify-center">
-                Sign In
-              </Link>
+              <LandingHeroActions signedIn={signedIn} />
             </div>
           </div>
         </section>
@@ -170,16 +179,14 @@ export default function Home() {
               Join the workspace to start questioning filings with pinpoint accuracy and confidence.
             </p>
             <div className="pt-4">
-              <Link href="/register" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-background text-foreground rounded-full font-semibold hover:scale-105 transition-transform duration-300">
-                Create your account
-              </Link>
+              <LandingFooterAction signedIn={signedIn} />
             </div>
           </div>
         </section>
       </main>
 
       <footer className="py-8 border-t border-border text-center text-sm text-muted-foreground">
-        <p>SEC Filing Copilot &copy; {new Date().getFullYear()}. Not investment advice.</p>
+        <p>Cited &copy; {new Date().getFullYear()}. Not investment advice.</p>
       </footer>
     </div>
   );

@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chat · SEC Filing Copilot</title>
+    <title>Chat · Cited</title>
     <link rel="stylesheet" href="/assets/styles.css" />
   </head>
   <body class="workspace">
     <aside class="sidebar">
       <div class="sidebar-head">
-        <p class="eyebrow">Filing chat</p>
+        <p class="eyebrow"><a href="/">Cited</a></p>
         <button id="new-chat" type="button">New chat</button>
       </div>
       <label class="search">
@@ -19,7 +19,7 @@
       <nav id="thread-list" class="thread-list" aria-label="Chat threads"></nav>
       <div class="sidebar-foot">
         <a href="/app/settings">Model settings</a>
-        <a href="/app/evals">Evals & Telemetry</a>
+        <a id="evals-link" class="hidden" href="/app/evals">Evals & Telemetry</a>
         <a id="admin-link" class="hidden" href="/app/admin">Admin console</a>
         <button id="logout" type="button" class="ghost">Log out</button>
         <p id="user-label" class="muted"></p>

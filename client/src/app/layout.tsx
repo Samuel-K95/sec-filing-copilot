@@ -7,8 +7,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "SEC Filing Copilot",
-  description: "Live US filing and risk intelligence copilot.",
+  title: "Cited",
+  description: "Cited research for official US 10-K and 10-Q filings.",
 };
 
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("copilot-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.classList.toggle("light",!d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;

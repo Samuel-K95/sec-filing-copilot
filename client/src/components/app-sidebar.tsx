@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  KeyRound,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -71,11 +72,14 @@ export function AppSidebar({
     >
       <div className={cn("flex flex-col gap-2 p-3", compact && "items-center")}>
         <div className={cn("flex items-center gap-2", compact ? "justify-center" : "justify-between")}>
-          {!compact && (
-            <span className="text-xs font-semibold tracking-widest uppercase text-accent">
-              Filing Chat
-            </span>
-          )}
+          <Link
+            href="/"
+            title="Cited"
+            onClick={onCloseMobile}
+            className="text-xs font-semibold tracking-widest uppercase text-accent hover:opacity-80"
+          >
+            {compact ? "C" : "Cited"}
+          </Link>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -154,17 +158,31 @@ export function AppSidebar({
 
       <div className={cn("border-t border-border p-3 flex flex-col gap-1 text-sm", compact && "items-center")}>
         <Link
-          href="/app/evals"
-          title="Evals & Telemetry"
+          href="/app/settings"
+          title="Chat model"
           className={cn(
             "flex items-center gap-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors",
             compact ? "justify-center p-2" : "px-3 py-2",
-            pathname === "/app/evals" && "text-foreground bg-background",
+            pathname === "/app/settings" && "text-foreground bg-background",
           )}
         >
-          <Settings className="w-4 h-4" />
-          {!compact && "Evals & Telemetry"}
+          <KeyRound className="w-4 h-4" />
+          {!compact && "Chat model"}
         </Link>
+        {user.is_admin && (
+          <Link
+            href="/app/evals"
+            title="Evals & Telemetry"
+            className={cn(
+              "flex items-center gap-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-background transition-colors",
+              compact ? "justify-center p-2" : "px-3 py-2",
+              pathname === "/app/evals" && "text-foreground bg-background",
+            )}
+          >
+            <Settings className="w-4 h-4" />
+            {!compact && "Evals & Telemetry"}
+          </Link>
+        )}
         {user.is_admin && (
           <Link
             href="/app/admin"
