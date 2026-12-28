@@ -14,19 +14,38 @@ class ChatModelOption:
 
 
 CHAT_MODELS: tuple[ChatModelOption, ...] = (
-    ChatModelOption("google/gemini-3.5-flash", "Gemini 3.5 Flash", "Google"),
-    ChatModelOption("google/gemini-2.5-flash-lite", "Gemini 2.5 Flash Lite", "Google"),
-    ChatModelOption("google/gemini-2.5-pro-preview", "Gemini 2.5 Pro", "Google"),
-    ChatModelOption("openai/gpt-4o-mini", "GPT-4o mini", "OpenAI"),
-    ChatModelOption("openai/gpt-4.1-mini", "GPT-4.1 mini", "OpenAI"),
-    ChatModelOption("openai/gpt-5-mini", "GPT-5 mini", "OpenAI"),
-    ChatModelOption("anthropic/claude-haiku-4.5", "Claude Haiku 4.5", "Anthropic"),
-    ChatModelOption("anthropic/claude-sonnet-4.5", "Claude Sonnet 4.5", "Anthropic"),
-    ChatModelOption("anthropic/claude-sonnet-4.6", "Claude Sonnet 4.6", "Anthropic"),
-    ChatModelOption("meta-llama/llama-3.3-70b-instruct", "Llama 3.3 70B", "Meta"),
+    ChatModelOption("google/gemini-3.8-flash", "Gemini 3.8 Flash", "Google"),
+    ChatModelOption("google/gemini-3.7-flash", "Gemini 3.7 Flash", "Google"),
+    ChatModelOption("google/gemini-3.6-flash", "Gemini 3.6 Flash", "Google"),
+    ChatModelOption("google/gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", "Google"),
+    ChatModelOption("google/gemini-4-neon", "Gemini 4 Neon", "Google"),
+    ChatModelOption("google/gemini-helium", "Gemini Helium", "Google"),
+    ChatModelOption("openai/gpt-5.6-luna", "GPT-5.6 Luna", "OpenAI"),
+    ChatModelOption("openai/gpt-5.6-terra", "GPT-5.6 Terra", "OpenAI"),
+    ChatModelOption("openai/gpt-5.6-sol", "GPT-5.6 Sol", "OpenAI"),
+    ChatModelOption("openai/gpt-6-luna", "GPT-6 Luna", "OpenAI"),
+    ChatModelOption("openai/gpt-6-sol", "GPT-6 Sol", "OpenAI"),
+    ChatModelOption("openai/gpt-6-astra", "GPT-6 Astra", "OpenAI"),
+    ChatModelOption("openai/gpt-6.2-sol", "GPT-6.2 Sol", "OpenAI"),
+    ChatModelOption("openai/gpt-6.2-astra", "GPT-6.2 Astra", "OpenAI"),
+    ChatModelOption("openai/gpt-6.3-astra", "GPT-6.3 Astra", "OpenAI"),
+    ChatModelOption("anthropic/claude-haiku-5.5", "Claude Haiku 5.5", "Anthropic"),
+    ChatModelOption("anthropic/claude-sonnet-5.5", "Claude Sonnet 5.5", "Anthropic"),
+    ChatModelOption("anthropic/claude-sonnet-5.6", "Claude Sonnet 5.6", "Anthropic"),
+    ChatModelOption("anthropic/claude-opus-5.5", "Claude Opus 5.5", "Anthropic"),
+    ChatModelOption("anthropic/claude-opus-5.6", "Claude Opus 5.6", "Anthropic"),
+    ChatModelOption("anthropic/claude-fable-5.2", "Claude Fable 5.2", "Anthropic"),
+    ChatModelOption("x-ai/grok-4.6", "Grok 4.6", "xAI"),
+    ChatModelOption("x-ai/grok-4.7", "Grok 4.7", "xAI"),
+    ChatModelOption("deepseek/deepseek-v4.1-flash", "DeepSeek V4.1 Flash", "DeepSeek"),
+    ChatModelOption("deepseek/deepseek-v4-pro-0813", "DeepSeek V4 Pro", "DeepSeek"),
+    ChatModelOption("qwen/qwen3.8-flash", "Qwen 3.8 Flash", "Qwen"),
+    ChatModelOption("qwen/qwen4-max", "Qwen 4 Max", "Qwen"),
+    ChatModelOption("mistralai/mistral-5-flash", "Mistral 5 Flash", "Mistral"),
+    ChatModelOption("mistralai/mistral-large-4-0", "Mistral Large 4", "Mistral"),
 )
 
-DEFAULT_OPENROUTER_MODEL = "google/gemini-3.5-flash"
+DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash"
 ALLOWED_MODEL_IDS = {item.id for item in CHAT_MODELS}
 
 

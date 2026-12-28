@@ -45,11 +45,11 @@ def test_llm_settings_hide_raw_key(api_client: TestClient, monkeypatch) -> None:
 
     switched = api_client.put(
         "/v1/llm/settings",
-        json={"chat_model": "openai/gpt-4o-mini"},
+        json={"chat_model": "openai/gpt-5.6-luna"},
         headers=csrf_headers(api_client),
     )
     assert switched.status_code == 200
-    assert switched.json()["chat_model"] == "openai/gpt-4o-mini"
+    assert switched.json()["chat_model"] == "openai/gpt-5.6-luna"
     assert switched.json()["key_last4"] == "1234"
 
     cleared = api_client.delete("/v1/llm/settings", headers=csrf_headers(api_client))
