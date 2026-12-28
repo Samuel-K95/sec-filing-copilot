@@ -1,7 +1,8 @@
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 AbstainReason = Literal[
     "insufficient_evidence",
@@ -37,15 +38,44 @@ class Claim(BaseModel):
 class QueryRequest(BaseModel):
     ticker: str
     question: str = Field(min_length=3, max_length=2000)
+    web_search: bool = True
+
+
+class WebSource(BaseModel):
+    title: str
+    url: str
+    snippet: str = ""
+    source: Literal["web"] = "web"
+
+    @field_validator("url")
+    @classmethod
+    def http_url(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("web source url must be http or https")
+        return value
 
 
 class QueryResponse(BaseModel):
-    status: Literal["answered", "abstain"]
+    status: Literal["answered", "abstain", "chat"]
     ticker: str
+    tickers: list[str] = Field(default_factory=list)
     answer: str | None = None
     claims: list[Claim] = Field(default_factory=list)
     abstain_reason: AbstainReason | None = None
     citations: list[Citation] = Field(default_factory=list)
+    web_sources: list[WebSource] = Field(default_factory=list)
+    cache_hit: bool = False
+    latency_ms: float | None = None
+    ttft_ms: float | None = None
+    trace_id: str | None = None
+    partial: bool = False
+    research_memory: dict[str, Any] = Field(default_factory=dict, exclude=True)
+
+    def public_dump(self) -> dict[str, Any]:
+        payload = self.model_dump(mode="json")
+        payload.pop("research_memory", None)
+        return payload
 
 
 class RouteDecision(BaseModel):

@@ -7,13 +7,11 @@ from datetime import date
 from typing import Protocol
 
 from sqlalchemy import func, select, text
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
+from app.cache.semantic import QueryCacheRow
 from app.config import Settings
+from app.db.engine import create_engine
 from app.db.models import Base, ChunkRow, FilingRow
 from app.indexing.models import RetrievedChunk
 from app.retrieval.bm25 import bm25_rank
@@ -58,6 +56,7 @@ class IndexStore(Protocol):
         self, filing: StoredFiling, chunks: list[StoredChunk]
     ) -> None: ...
     async def count_chunks(self, ticker: str) -> int: ...
+    async def list_tickers(self) -> list[str]: ...
     async def list_chunks(
         self,
         ticker: str,
@@ -198,6 +197,10 @@ class MemoryIndexStore:
         ticker = ticker.upper()
         return sum(1 for rows in self.chunks.values() for chunk in rows if chunk.ticker == ticker)
 
+    async def list_tickers(self) -> list[str]:
+        tickers = {chunk.ticker for rows in self.chunks.values() for chunk in rows}
+        return sorted(tickers)
+
     async def list_chunks(
         self,
         ticker: str,
@@ -230,7 +233,7 @@ class MemoryIndexStore:
 class PostgresIndexStore:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self.engine: AsyncEngine = create_async_engine(settings.database_url, pool_pre_ping=True)
+        self.engine: AsyncEngine = create_engine(settings)
         self.session_factory = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def init_schema(self) -> None:
@@ -245,6 +248,24 @@ class PostgresIndexStore:
             )
             await conn.execute(
                 text("CREATE INDEX IF NOT EXISTS chunks_tsv_gin ON chunks USING gin (tsv)")
+            )
+            await conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS query_cache_ticker_idx "
+                    f"ON {QueryCacheRow.__tablename__} (ticker)"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE query_cache ADD COLUMN IF NOT EXISTS "
+                    "model VARCHAR(160) NOT NULL DEFAULT 'operator'"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE chat_threads ADD COLUMN IF NOT EXISTS "
+                    "research_memory_json TEXT NOT NULL DEFAULT '{}'"
+                )
             )
 
     async def ping(self) -> bool:
@@ -322,6 +343,11 @@ class PostgresIndexStore:
                 select(func.count()).select_from(ChunkRow).where(ChunkRow.ticker == ticker.upper())
             )
             return int(value or 0)
+
+    async def list_tickers(self) -> list[str]:
+        async with self.session_factory() as session:
+            rows = (await session.scalars(select(ChunkRow.ticker).distinct())).all()
+        return sorted({str(ticker).upper() for ticker in rows})
 
     async def list_chunks(
         self,
