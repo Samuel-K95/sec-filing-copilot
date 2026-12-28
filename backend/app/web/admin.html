@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Ingest and index</h1>
+      </div>
+      <nav class="header-actions">
+        <a class="button ghost" href="/app">Back to chat</a>
+      </nav>
+    </header>
+    <main class="page">
+      <p class="muted">
+        Ingest pulls official EDGAR filings. Index parses, chunks, and embeds them.
+        Live indexing needs valid <code>GEMINI_API_KEYS</code>.
+      </p>
+      <p id="universe" class="status-line"></p>
+      <form id="admin-form" class="query-form">
+        <label class="grow">
+          Tickers
+          <input id="tickers" type="text" placeholder="AAPL, NVDA, MSFT, JPM" />
+        </label>
+        <button id="ingest" type="button">Ingest</button>
+        <button id="index" type="button">Index</button>
+        <button id="eval" type="button">Run evals</button>
+      </form>
+      <pre id="admin-output" class="admin-output">No admin action yet.</pre>
+    </main>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/admin.js"></script>
+  </body>
+</html>

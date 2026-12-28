@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create account · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-card">
+      <p class="eyebrow">SEC Filing Copilot</p>
+      <h1>Create account</h1>
+      <p class="muted">The first registered user becomes the admin for ingest and index.</p>
+      <form id="register-form" class="stack">
+        <label>
+          Display name
+          <input id="display-name" name="display_name" type="text" required maxlength="120" />
+        </label>
+        <label>
+          Email
+          <input id="email" name="email" type="email" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+        </label>
+        <button type="submit">Create account</button>
+        <p id="auth-error" class="error hidden"></p>
+      </form>
+      <div id="oauth-buttons" class="stack"></div>
+      <p class="muted">Already registered? <a href="/login">Sign in</a></p>
+    </main>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/auth.js"></script>
+  </body>
+</html>

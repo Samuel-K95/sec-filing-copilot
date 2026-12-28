@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <p class="eyebrow">Filing chat</p>
+        <button id="new-chat" type="button">New chat</button>
+      </div>
+      <label class="search">
+        Search threads
+        <input id="thread-search" type="search" placeholder="Search titles" />
+      </label>
+      <nav id="thread-list" class="thread-list" aria-label="Chat threads"></nav>
+      <div class="sidebar-foot">
+        <a href="/app/settings">Model settings</a>
+        <a href="/app/evals">Evals & Telemetry</a>
+        <a id="admin-link" class="hidden" href="/app/admin">Admin console</a>
+        <button id="logout" type="button" class="ghost">Log out</button>
+        <p id="user-label" class="muted"></p>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-top">
+        <div>
+          <h1 id="thread-title">New filing chat</h1>
+          <p id="thread-meta" class="muted">Ask about a US ticker using indexed 10-K / 10-Q text.</p>
+        </div>
+        <div class="chat-tools">
+          <label>
+            Ticker
+            <select id="ticker" aria-label="Company ticker">
+              <option value="ALL">ALL · All companies</option>
+              <option value="AAPL">AAPL · Apple</option>
+              <option value="NVDA">NVDA · NVIDIA</option>
+              <option value="MSFT">MSFT · Microsoft</option>
+              <option value="JPM">JPM · JPMorgan</option>
+            </select>
+          </label>
+          <label>
+            Chat model
+            <select id="chat-model"></select>
+          </label>
+          <label>
+            <input id="web-search" type="checkbox" checked />
+            Web search
+          </label>
+          <button id="rename-thread" type="button" class="ghost">Rename</button>
+          <button id="delete-thread" type="button" class="ghost">Delete</button>
+        </div>
+      </header>
+
+      <p class="presets">
+        Try:
+        <button type="button" class="preset" data-ticker="AAPL" data-question="What supply chain risks does Apple disclose in Item 1A?">AAPL risk factors</button>
+        <button type="button" class="preset" data-ticker="NVDA" data-question="What does NVIDIA latest 10-Q MD&A say about supply constraints?">NVDA MD&A</button>
+        <button type="button" class="preset" data-ticker="AAPL" data-question="Will AAPL close above 300 next Friday?">Abstain trap</button>
+      </p>
+
+      <section id="empty-index" class="notice hidden">
+        <h2>Ticker is not indexed</h2>
+        <p id="empty-index-copy">This ticker has no indexed filing chunks yet.</p>
+      </section>
+
+      <section id="messages" class="messages" aria-live="polite"></section>
+      <p id="status-line" class="status-line">Ready. Answers stream from the filing agent.</p>
+
+      <form id="composer" class="composer">
+        <textarea id="question" maxlength="2000" rows="3" placeholder="What about last year?" required></textarea>
+        <div class="composer-actions">
+          <button id="stop" type="button" class="ghost hidden">Stop</button>
+          <button id="regenerate" type="button" class="ghost">Regenerate</button>
+          <button id="copy-answer" type="button" class="ghost">Copy answer</button>
+          <button type="submit">Ask filings</button>
+        </div>
+      </form>
+    </main>
+
+    <aside id="citation-drawer" class="drawer hidden" aria-live="polite"></aside>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/chat.js"></script>
+  </body>
+</html>

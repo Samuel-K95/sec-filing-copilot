@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evals · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Signed-in workspace</p>
+        <h1>Evals & Telemetry</h1>
+      </div>
+      <nav class="header-actions">
+        <a class="button ghost" href="/app">Back to chat</a>
+      </nav>
+    </header>
+    <main class="page">
+      <div class="metrics" id="metric-cards"></div>
+      <h2>Latest eval gates</h2>
+      <table id="eval-table">
+        <thead>
+          <tr>
+            <th>Gate</th>
+            <th>Value</th>
+            <th>Threshold</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h2>Recent traces</h2>
+      <table id="trace-table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Status</th>
+            <th>Cache</th>
+            <th>TTFT ms</th>
+            <th>Latency ms</th>
+            <th>Cost USD</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/evals.js"></script>
+  </body>
+</html>

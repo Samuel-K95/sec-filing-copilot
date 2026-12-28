@@ -19,6 +19,10 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
     monkeypatch.setenv("SEC_MAX_REQUESTS_PER_SECOND", "8")
     monkeypatch.setenv("INDEX_BACKEND", "memory")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("EVAL_RESULTS_DIR", str(tmp_path / "evals"))
+    monkeypatch.setenv("SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("INDEX_BACKEND", "memory")
+    monkeypatch.setenv("REDIS_URL", "memory")
     get_settings.cache_clear()
     loaded = Settings(
         sec_user_agent="RiskIntelligenceCopilot/test (test@example.com)",
@@ -26,10 +30,14 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
         sec_max_requests_per_second=8,
         sec_max_retries=3,
         index_backend="memory",
+        redis_url="memory",
         openai_api_key="test-key",
         embedding_dim=32,
         chunk_size_tokens=100,
         chunk_overlap_tokens=10,
+        eval_results_dir=tmp_path / "evals",
+        session_secret="test-session-secret",
+        web_search_enabled=False,
     )
     yield loaded
     get_settings.cache_clear()
@@ -67,6 +75,9 @@ def api_client(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> TestClien
     monkeypatch.setenv("CACHE_DIR", str(settings.cache_dir))
     monkeypatch.setenv("INDEX_BACKEND", "memory")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("EVAL_RESULTS_DIR", str(settings.cache_dir.parent / "evals"))
+    monkeypatch.setenv("SESSION_SECRET", "test-session-secret")
+    monkeypatch.setenv("REDIS_URL", "memory")
     get_settings.cache_clear()
     app = create_app()
     with TestClient(app) as client:

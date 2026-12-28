@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-card">
+      <p class="eyebrow">SEC Filing Copilot</p>
+      <h1>Sign in</h1>
+      <p class="muted">Open your private filing research threads.</p>
+      <form id="login-form" class="stack">
+        <label>
+          Email
+          <input id="email" name="email" type="email" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" />
+        </label>
+        <button type="submit">Sign in</button>
+        <p id="auth-error" class="error hidden"></p>
+      </form>
+      <div id="oauth-buttons" class="stack"></div>
+      <p class="muted">No account? <a href="/register">Create one</a></p>
+      <p class="muted"><a href="/">Back to the landing page</a></p>
+    </main>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/auth.js"></script>
+  </body>
+</html>

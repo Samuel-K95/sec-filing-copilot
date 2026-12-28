@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="landing">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Live US filings</p>
+        <h1>Filing & Risk Intelligence Copilot</h1>
+      </div>
+      <nav class="header-actions">
+        <a class="button ghost" href="/login">Sign in</a>
+        <a class="button" href="/register">Create account</a>
+      </nav>
+    </header>
+
+    <main class="landing-main">
+      <section class="hero">
+        <p class="lede">
+          Ask questions about a US public company and get answers grounded in official
+          SEC 10-K and 10-Q text plus XBRL company facts.
+        </p>
+        <div class="header-actions">
+          <a class="button" href="/register">Sign in to open the chat workspace</a>
+          <a class="button ghost" href="/login">I already have an account</a>
+        </div>
+      </section>
+
+      <section class="fact-grid">
+        <article>
+          <h2>What it answers from</h2>
+          <p>
+            Official SEC EDGAR filings: 10-K and 10-Q documents, plus XBRL company facts
+            such as reported revenue, cash, and debt.
+          </p>
+        </article>
+        <article>
+          <h2>Citations</h2>
+          <p>
+            Every factual claim needs an accession number, form type, filing date, and
+            source excerpt. Click a citation in the workspace to inspect those fields.
+          </p>
+        </article>
+        <article>
+          <h2>Abstention</h2>
+          <p>
+            If retrieved evidence is too weak, or the question asks for a forecast or
+            trading advice, the system returns an explicit abstention instead of a guess.
+          </p>
+        </article>
+        <article>
+          <h2>Indexed universe</h2>
+          <p>
+            The current seed universe starts with <strong>AAPL</strong>, <strong>NVDA</strong>,
+            <strong>MSFT</strong>, and <strong>JPM</strong>. Any later indexed US ticker can
+            be queried after an admin ingest and index run.
+          </p>
+        </article>
+      </section>
+
+      <section class="notice">
+        <h2>Limits</h2>
+        <ul>
+          <li>This is not investment advice and not a price-target tool.</li>
+          <li>It does not replace a general chatbot. It only researches SEC filings.</li>
+          <li>Private PDF upload, trading, and portfolio advice are out of scope.</li>
+          <li>Chat history is private to the signed-in account.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

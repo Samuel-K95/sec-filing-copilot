@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Model settings · SEC Filing Copilot</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Signed-in workspace</p>
+        <h1>Your chat model</h1>
+      </div>
+      <nav class="header-actions">
+        <a class="button ghost" href="/app">Back to chat</a>
+      </nav>
+    </header>
+    <main class="page">
+      <section class="auth-card settings-card">
+        <p class="lede">
+          Paste an OpenRouter API key, then pick the chat model that should route questions and write cited answers.
+          Filing search still uses the app embedding model.
+        </p>
+        <p id="settings-status" class="muted">Loading current settings…</p>
+        <form id="llm-form" class="stack">
+          <label>
+            OpenRouter API key
+            <input id="api-key" type="password" autocomplete="off" placeholder="sk-or-v1-…" />
+          </label>
+          <p id="key-hint" class="muted">The key is stored encrypted. After save, only the last 4 characters are shown.</p>
+          <label>
+            Chat model
+            <select id="chat-model"></select>
+          </label>
+          <label>
+            Custom OpenRouter model id
+            <input id="custom-model" type="text" maxlength="128" placeholder="optional, e.g. openai/gpt-4o" />
+          </label>
+          <p id="settings-error" class="error hidden"></p>
+          <div class="header-actions">
+            <button type="submit">Save model settings</button>
+            <button id="clear-key" type="button" class="ghost">Use app default</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script src="/assets/api.js"></script>
+    <script src="/assets/settings.js"></script>
+  </body>
+</html>
