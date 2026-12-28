@@ -61,6 +61,9 @@ def test_google_oauth_start_redirects_when_configured(api_client: TestClient) ->
     assert start.status_code == 302
     assert "accounts.google.com" in start.headers["location"]
     assert "google-client" in start.headers["location"]
+    assert "http%3A%2F%2Flocalhost%3A3000%2Fv1%2Fauth%2Foauth%2Fgoogle%2Fcallback" in start.headers[
+        "location"
+    ]
     assert start.cookies.get("copilot_oauth_state")
 
 

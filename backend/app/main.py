@@ -125,9 +125,14 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     
+    cors_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    frontend_origin = get_settings().frontend_base_url.rstrip("/")
+    if frontend_origin and frontend_origin not in cors_origins:
+        cors_origins.append(frontend_origin)
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

@@ -15,7 +15,8 @@ GITHUB_EMAILS = "https://api.github.com/user/emails"
 
 
 def oauth_redirect_uri(settings: Settings, provider: str) -> str:
-    return f"{settings.public_base_url.rstrip('/')}/v1/auth/oauth/{provider}/callback"
+    base = (settings.frontend_base_url or settings.public_base_url).rstrip("/")
+    return f"{base}/v1/auth/oauth/{provider}/callback"
 
 
 def authorize_url(settings: Settings, provider: str, state: str) -> str:
