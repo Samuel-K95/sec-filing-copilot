@@ -18,10 +18,10 @@ Set `SEC_USER_AGENT` to a real contact string, `GEMINI_API_KEYS` before indexing
 
 OAuth callback URLs:
 
-- Google: `{PUBLIC_BASE_URL}/v1/auth/oauth/google/callback`
-- GitHub: `{PUBLIC_BASE_URL}/v1/auth/oauth/github/callback`
+- Google: `{FRONTEND_BASE_URL}/v1/auth/oauth/google/callback`
+- GitHub: `{FRONTEND_BASE_URL}/v1/auth/oauth/github/callback`
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to enable **Continue with Google** on the sign-in and register pages. After Google returns, the API redirects to `{FRONTEND_BASE_URL}/app`. For the Next.js workspace, keep `FRONTEND_BASE_URL=http://localhost:3000`.
+Local Google callback: `http://localhost:3000/v1/auth/oauth/google/callback`. Production Google callback: `https://cited-sec-copilot.vercel.app/v1/auth/oauth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to enable **Continue with Google**. After Google returns, the API redirects to `{FRONTEND_BASE_URL}/app`. On Render set `APP_ENV=production`, `PUBLIC_BASE_URL=https://sec-filing-copilot.onrender.com`, and `FRONTEND_BASE_URL=https://cited-sec-copilot.vercel.app`.
 
 Backend:
 
@@ -37,11 +37,14 @@ Next.js client:
 
 ```powershell
 cd client
+copy .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The client proxies `/v1/*` to port 8080. The FastAPI HTML workspace is at [http://localhost:8080/app](http://localhost:8080/app).
+Set `BACKEND_URL` in `client/.env.local` to the API origin. Local default is `http://127.0.0.1:8080`. Production uses the Render URL. The Next.js app reads that value for server fetches and `/v1/*` rewrites.
+
+Open [http://localhost:3000](http://localhost:3000). The FastAPI HTML workspace is at [http://localhost:8080/app](http://localhost:8080/app).
 
 ## Docker
 

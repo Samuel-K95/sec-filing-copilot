@@ -57,11 +57,14 @@ uv run python -m app serve --host 127.0.0.1 --port 8080
 
 ```powershell
 cd client
+copy .env.example .env.local
 npm install
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000), register the first account, and sign in. That first user is admin. To use Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and add `{PUBLIC_BASE_URL}/v1/auth/oauth/google/callback` as an authorized redirect URI.
+The client loads `BACKEND_URL` from `client/.env.local`. Keep the local default, or set it to the deployed API origin.
+
+5. Open [http://localhost:3000](http://localhost:3000), register the first account, and sign in. That first user is admin. To use Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and add `{FRONTEND_BASE_URL}/v1/auth/oauth/google/callback` as an authorized redirect URI.
 
 The FastAPI HTML workspace is at [http://localhost:8080/app](http://localhost:8080/app). Sample questions are in [QUESTIONS.md](QUESTIONS.md).
 
