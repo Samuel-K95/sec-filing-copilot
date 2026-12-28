@@ -4,6 +4,8 @@ Cited is a research agent for official US 10-K and 10-Q filings. It routes each 
 
 Filing claims must match indexed SEC excerpts or XBRL facts. Web results can add context and source links. They cannot ground a filing claim. This is not investment advice.
 
+Live app: [https://cited-sec-copilot.vercel.app/](https://cited-sec-copilot.vercel.app/)
+
 ## Overview
 
 A signed-in user picks a session ticker, or `ALL`, and asks Cited about indexed companies: `AAPL`, `NVDA`, `MSFT`, and `JPM`. Greetings stay on the conversation path. Filing questions go through retrieval, citation grading, and abstention when evidence is missing.
