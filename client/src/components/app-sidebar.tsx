@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { CitedMark } from "@/components/cited-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
@@ -76,9 +77,10 @@ export function AppSidebar({
             href="/"
             title="Cited"
             onClick={onCloseMobile}
-            className="text-xs font-semibold tracking-widest uppercase text-accent hover:opacity-80"
+            className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-accent hover:opacity-80"
           >
-            {compact ? "C" : "Cited"}
+            <CitedMark />
+            {compact ? null : "Cited"}
           </Link>
           <div className="flex items-center gap-1">
             <button

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { CitedMark } from "@/components/cited-logo";
 import { useToast } from "@/components/toast";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { OAuthButtons } from "@/components/oauth-buttons";
@@ -83,7 +84,10 @@ function LoginForm() {
       </div>
       <main className="w-full max-w-sm p-8 border border-border rounded-xl bg-card shadow-sm">
         <div className="mb-8">
-          <Link href="/" className="text-xs font-semibold tracking-widest uppercase text-accent mb-2 inline-block">Cited</Link>
+          <Link href="/" className="mb-2 inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-accent">
+            <CitedMark />
+            Cited
+          </Link>
           <h1 className="text-2xl font-bold">Sign in</h1>
           <p className="text-muted-foreground mt-1 text-sm">Open your private filing research threads.</p>
         </div>

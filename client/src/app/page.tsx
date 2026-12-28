@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { FileText, CheckCircle, Shield, BarChart3, Lock, Zap, FileSearch, Scale } from "lucide-react";
+import { CheckCircle, Shield, BarChart3, Lock, Zap, FileSearch } from "lucide-react";
+import { CitedMark } from "@/components/cited-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LandingFooterAction, LandingHeroActions, LandingNav } from "@/components/landing-actions";
 import { backendUrl } from "@/lib/backend";
@@ -28,9 +29,7 @@ export default async function Home() {
       <header className="fixed top-0 w-full bg-background/80 backdrop-blur-md z-50 border-b border-border/50 transition-all duration-300">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors duration-500">
-              <Scale size={18} />
-            </div>
+            <CitedMark className="group-hover:bg-accent group-hover:text-white transition-colors duration-500" />
             <span className="font-bold tracking-tight text-lg">Cited</span>
           </Link>
           <nav className="flex items-center gap-4">
@@ -187,7 +186,10 @@ export default async function Home() {
       </main>
 
       <footer className="py-8 border-t border-border text-center text-sm text-muted-foreground">
-        <p>Cited &copy; {new Date().getFullYear()}. Not investment advice.</p>
+        <p className="inline-flex items-center justify-center gap-2">
+          <CitedMark className="h-6 w-6" iconSize={14} />
+          Cited &copy; {new Date().getFullYear()}. Not investment advice.
+        </p>
       </footer>
     </div>
   );
