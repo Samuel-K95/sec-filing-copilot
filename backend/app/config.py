@@ -36,14 +36,22 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://copilot:copilot@localhost:5433/copilot"
     index_backend: str = "postgres"
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    chat_cache_ttl_seconds: int = Field(default=3600, ge=30)
 
-    openai_api_key: str = ""
-    openai_base_url: str = "https://api.openai.com/v1"
-    embedding_model: str = "text-embedding-3-small"
-    embedding_dim: int = Field(default=1536, ge=8, le=3072)
-    chat_model: str = "gpt-4o-mini"
+    gemini_api_keys: str = ""
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    embedding_model: str = "gemini-embedding-2"
+    embedding_dim: int = Field(default=768, ge=8, le=3072)
+    chat_model: str = "gemini-2.5-flash"
+    gemini_chat_fallback_model: str = "gemini-3.5-flash-lite"
+    gemini_chat_fallback_models: str = (
+        "gemini-3.5-flash-lite,gemini-3.1-flash-lite,"
+        "gemini-flash-lite-latest,gemini-3-flash-preview"
+    )
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
     llm_timeout_seconds: float = Field(default=45.0, gt=0)
-    llm_max_retries: int = Field(default=3, ge=1, le=6)
+    llm_max_retries: int = Field(default=10, ge=1, le=20)
 
     retrieval_top_k: int = Field(default=8, ge=1, le=30)
     rrf_k: int = Field(default=60, ge=1)
@@ -52,9 +60,34 @@ class Settings(BaseSettings):
     chunk_overlap_tokens: int = Field(default=120, ge=0)
     parser_version: str = "2"
 
-    @field_validator("cache_dir", mode="after")
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "https://cloud.langfuse.com"
+    semantic_cache_enabled: bool = True
+    semantic_cache_threshold: float = Field(default=0.97, ge=0, le=1)
+    semantic_cache_ttl_seconds: int = Field(default=3600, ge=30)
+    semantic_cache_max_entries: int = Field(default=200, ge=10, le=2000)
+    eval_faithfulness_min: float = Field(default=0.88, ge=0, le=1)
+    eval_relevancy_min: float = Field(default=0.85, ge=0, le=1)
+    eval_abstention_min: float = Field(default=0.90, ge=0, le=1)
+    eval_results_dir: Path = Path("./data/evals")
+
+    session_secret: str = "dev-session-secret-change-me"
+    key_encryption_secret: str = ""
+    session_ttl_seconds: int = Field(default=1_209_600, ge=300)
+    admin_email: str = ""
+    public_base_url: str = "http://localhost:8080"
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    user_query_limit_per_minute: int = Field(default=30, ge=1, le=300)
+    web_search_enabled: bool = True
+    tavily_api_key: str = ""
+
+    @field_validator("cache_dir", "eval_results_dir", mode="after")
     @classmethod
-    def resolve_cache_dir(cls, value: Path) -> Path:
+    def resolve_repo_path(cls, value: Path) -> Path:
         if value.is_absolute():
             return value
         return (_REPO_ROOT / value).resolve()
@@ -68,6 +101,15 @@ class Settings(BaseSettings):
     def seed_ticker_list(self) -> list[str]:
         return [ticker.strip().upper() for ticker in self.seed_tickers.split(",") if ticker.strip()]
 
+    @property
+    def chat_fallback_model_list(self) -> list[str]:
+        raw = self.gemini_chat_fallback_models.strip()
+        models = [item.strip() for item in raw.split(",") if item.strip()]
+        if models:
+            return models
+        single = self.gemini_chat_fallback_model.strip()
+        return [single] if single else []
+
     def require_sec_user_agent(self) -> str:
         user_agent = self.sec_user_agent
         if not user_agent or "@" not in user_agent:
@@ -77,11 +119,23 @@ class Settings(BaseSettings):
             )
         return user_agent
 
-    def require_openai_api_key(self) -> str:
-        key = self.openai_api_key.strip()
-        if not key:
-            raise ValueError("OPENAI_API_KEY is required for indexing and query")
-        return key
+    def require_gemini_api_keys(self) -> list[str]:
+        keys = [k.strip() for k in self.gemini_api_keys.split(",") if k.strip()]
+        if not keys:
+            raise ValueError("GEMINI_API_KEYS is required for indexing and query")
+        return keys
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.app_env.lower() == "production"
+
+    @property
+    def google_oauth_enabled(self) -> bool:
+        return bool(self.google_client_id.strip() and self.google_client_secret.strip())
+
+    @property
+    def github_oauth_enabled(self) -> bool:
+        return bool(self.github_client_id.strip() and self.github_client_secret.strip())
 
 
 @lru_cache
