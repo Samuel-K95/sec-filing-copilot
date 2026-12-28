@@ -30,6 +30,7 @@ from app.edgar.cache import DiskCache
 from app.edgar.client import EdgarClient
 from app.edgar.ingest import IngestService
 from app.edgar.rate_limiter import TokenBucketRateLimiter
+from app.edgar.sync import SyncService
 from app.indexing.indexer import IndexService
 from app.llm.client import ChatClient, EmbeddingClient
 from app.llm.store import create_llm_settings_store
@@ -82,6 +83,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.edgar_client = client
     app.state.ingest_service = IngestService(settings, client, cache)
     app.state.index_service = IndexService(settings, client, cache, store, embeddings)
+    app.state.sync_service = SyncService(
+        settings,
+        client,
+        app.state.ingest_service,
+        app.state.index_service,
+        store,
+        semantic_cache,
+    )
     app.state.retriever = retriever
     app.state.agent = agent
     app.state.cache_backend = cache_backend
@@ -162,6 +171,8 @@ def create_app() -> FastAPI:
             user = await get_optional_user(request)
             if user is None:
                 return RedirectResponse("/login", status_code=302)
+            if not user.is_admin:
+                return RedirectResponse("/app", status_code=302)
             return _page("evals.html")
 
         @app.get("/app/admin")

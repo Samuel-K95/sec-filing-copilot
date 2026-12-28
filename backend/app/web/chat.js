@@ -28,6 +28,7 @@ async function boot() {
   document.getElementById("user-label").textContent = currentUser.display_name;
   if (currentUser.is_admin) {
     document.getElementById("admin-link").classList.remove("hidden");
+    document.getElementById("evals-link").classList.remove("hidden");
   }
   const universe = await apiJson("/v1/tickers");
   indexedTickers = universe.indexed || [];

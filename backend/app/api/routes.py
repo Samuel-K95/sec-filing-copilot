@@ -19,6 +19,7 @@ from app.api.deps import (
     get_rate_limiter,
     get_retriever,
     get_store,
+    get_sync_service,
     get_tracer,
     require_admin,
     require_csrf,
@@ -30,6 +31,7 @@ from app.edgar.cache import DiskCache
 from app.edgar.client import EdgarClient, UnknownTickerError
 from app.edgar.ingest import IngestService
 from app.edgar.models import IngestResult
+from app.edgar.sync import SyncResult, SyncService
 from app.evals.runner import load_latest_eval, run_eval
 from app.guardrails import inspect_prompt
 from app.indexing.indexer import IndexService
@@ -46,6 +48,10 @@ class IngestRequest(BaseModel):
 
 
 class IndexRequest(BaseModel):
+    tickers: list[str] | None = Field(default=None, max_length=20)
+
+
+class SyncRequest(BaseModel):
     tickers: list[str] | None = Field(default=None, max_length=20)
 
 
@@ -130,6 +136,29 @@ async def index_filings(
     if result.status == "error":
         detail = result.model_dump(mode="json")
         if any("GEMINI_API_KEYS" in error for error in result.errors):
+            raise HTTPException(status_code=503, detail=detail)
+        raise HTTPException(status_code=502, detail=detail)
+    return result
+
+
+@router.post("/v1/sync", response_model=SyncResult)
+async def sync_filings(
+    body: SyncRequest,
+    request: Request,
+    user: Annotated[UserRecord, Depends(require_admin)],
+    service: Annotated[SyncService, Depends(get_sync_service)],
+) -> SyncResult:
+    require_csrf(request)
+    try:
+        result = await service.sync_tickers(body.tickers)
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    if result.status == "error":
+        detail = result.model_dump(mode="json")
+        errors = [*result.ingest.errors, *result.index.errors]
+        if any("GEMINI_API_KEYS" in error for error in errors):
             raise HTTPException(status_code=503, detail=detail)
         raise HTTPException(status_code=502, detail=detail)
     return result
@@ -252,7 +281,7 @@ async def query_stream(
 
 @router.get("/v1/telemetry")
 async def telemetry(
-    user: Annotated[UserRecord, Depends(get_current_user)],
+    user: Annotated[UserRecord, Depends(require_admin)],
     tracer: Annotated[Tracer, Depends(get_tracer)],
 ) -> dict[str, object]:
     return tracer.summary()
@@ -260,7 +289,7 @@ async def telemetry(
 
 @router.get("/v1/evals/latest")
 async def latest_eval(
-    user: Annotated[UserRecord, Depends(get_current_user)],
+    user: Annotated[UserRecord, Depends(require_admin)],
 ) -> dict[str, object]:
     payload = load_latest_eval()
     if payload is None:

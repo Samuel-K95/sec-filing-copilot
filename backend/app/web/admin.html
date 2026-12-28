@@ -10,7 +10,7 @@
     <header class="site-header">
       <div>
         <p class="eyebrow">Admin</p>
-        <h1>Ingest and index</h1>
+        <h1>Add a company</h1>
       </div>
       <nav class="header-actions">
         <a class="button ghost" href="/app">Back to chat</a>
@@ -18,19 +18,27 @@
     </header>
     <main class="page">
       <p class="muted">
-        Ingest pulls official EDGAR filings. Index parses, chunks, and embeds them.
+        Enter a ticker such as TSLA, ingest its filings, then index them.
         Live indexing needs valid <code>GEMINI_API_KEYS</code>.
       </p>
       <p id="universe" class="status-line"></p>
+      <div class="steps">
+        <article id="step-ingest" class="notice active"><strong>1. Ingest</strong><p class="muted">Pull 10-K and 10-Q filings from EDGAR.</p></article>
+        <article id="step-index" class="notice"><strong>2. Index</strong><p class="muted">Chunk and embed the filings for chat.</p></article>
+        <article id="step-ready" class="notice"><strong>3. Use in chat</strong><p class="muted">Select the ticker in a new chat.</p></article>
+      </div>
+      <p id="guide" class="notice guide">Next: enter a ticker, then ingest it.</p>
       <form id="admin-form" class="query-form">
         <label class="grow">
-          Tickers
-          <input id="tickers" type="text" placeholder="AAPL, NVDA, MSFT, JPM" />
+          Ticker
+          <input id="tickers" type="text" placeholder="TSLA" />
         </label>
         <button id="ingest" type="button">Ingest</button>
         <button id="index" type="button">Index</button>
-        <button id="eval" type="button">Run evals</button>
+        <a class="button ghost" href="/app">Open chat</a>
       </form>
+      <p class="muted">Refresh companies already indexed, or leave the field blank to refresh the indexed set.</p>
+      <button id="sync" class="ghost" type="button">Sync</button>
       <pre id="admin-output" class="admin-output">No admin action yet.</pre>
     </main>
     <script src="/assets/api.js"></script>

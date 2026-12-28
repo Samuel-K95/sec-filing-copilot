@@ -27,10 +27,26 @@ async function getTelemetry(token: string) {
   }
 }
 
+async function getUser(token: string) {
+  try {
+    const res = await fetch("http://127.0.0.1:8080/v1/auth/me", {
+      headers: { Cookie: `copilot_session=${token}` },
+    });
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
+}
+
 export default async function EvalsPage() {
   const c = await cookies();
   const token = c.get("copilot_session")?.value;
   if (!token) redirect("/login");
+
+  const user = await getUser(token);
+  if (!user) redirect("/login");
+  if (!user.is_admin) redirect("/app");
 
   const [evals, telemetry] = await Promise.all([getEvals(token), getTelemetry(token)]);
 

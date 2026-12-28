@@ -148,6 +148,11 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lin
 .fail { color: var(--warn); }
 .pass { color: var(--accent); }
 .admin-output { padding: 16px; overflow: auto; min-height: 180px; font-family: Consolas, monospace; font-size: 13px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.steps article { padding: 14px; }
+.steps article.active { outline: 2px solid var(--accent); }
+.guide { margin: 12px 0; }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {
   .workspace, .site-header, .chat-top, .query-form { display: grid; grid-template-columns: 1fr; }
   .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }

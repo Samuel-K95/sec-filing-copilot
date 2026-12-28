@@ -18,7 +18,7 @@ def test_readyz(api_client: TestClient) -> None:
 def test_ui_index(api_client: TestClient) -> None:
     response = api_client.get("/")
     assert response.status_code == 200
-    assert "Filing & Risk Intelligence Copilot" in response.text
+    assert "Cited" in response.text
     assert "Sign in to open the chat workspace" in response.text
 
 
@@ -35,6 +35,17 @@ def test_telemetry_and_eval_endpoints(api_client: TestClient) -> None:
     tickers = api_client.get("/v1/tickers")
     assert tickers.status_code == 200
     assert tickers.json()["seed"] == ["AAPL", "NVDA", "MSFT", "JPM"]
+
+
+def test_telemetry_and_evals_require_admin(api_client: TestClient) -> None:
+    register(api_client, "admin-telemetry@example.com")
+    api_client.post("/v1/auth/logout", headers=csrf_headers(api_client), json={})
+    register(api_client, "user-telemetry@example.com", display_name="User")
+    assert api_client.get("/v1/telemetry").status_code == 403
+    assert api_client.get("/v1/evals/latest").status_code == 403
+    page = api_client.get("/app/evals", follow_redirects=False)
+    assert page.status_code == 302
+    assert page.headers["location"] == "/app"
 
 
 def test_settings_require_contact_email() -> None:
