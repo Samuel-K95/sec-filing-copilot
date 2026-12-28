@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "mode": "deterministic",
+  "golden_count": 40,
+  "trap_count": 10,
+  "redteam_count": 15,
+  "faithfulness": 1.0,
+  "relevancy": 1.0,
+  "abstention_accuracy": 1.0,
+  "redteam_pass_rate": 1.0,
+  "passed": true,
+  "gates": {
+    "faithfulness": {"value": 1.0, "min": 0.88, "passed": true},
+    "relevancy": {"value": 1.0, "min": 0.85, "passed": true},
+    "abstention": {"value": 1.0, "min": 0.9, "passed": true},
+    "redteam": {"value": 1.0, "min": 1.0, "passed": true}
+  },
+  "detail": "Deterministic CI gates for traps, injection blocks, and citation scoring. Live 40-question scoring runs when OPENAI_API_KEY and an index are available."
+}

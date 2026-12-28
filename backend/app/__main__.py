@@ -5,17 +5,23 @@ import json
 import httpx
 
 from app.agent.graph import FilingAgent
+from app.agent.service import QueryService
+from app.cache.backend import create_cache_backend
+from app.cache.semantic import create_semantic_cache
 from app.config import get_settings
-from app.db.store import create_index_store
+from app.db.store import PostgresIndexStore, create_index_store
 from app.edgar.cache import DiskCache
 from app.edgar.client import EdgarClient
 from app.edgar.ingest import IngestService
 from app.edgar.rate_limiter import TokenBucketRateLimiter
+from app.evals.runner import run_eval
+from app.guardrails import inspect_prompt
 from app.indexing.indexer import IndexService
 from app.llm.client import ChatClient, EmbeddingClient
 from app.logging import configure_logging
 from app.retrieval.hybrid import HybridRetriever
 from app.runtime import configure_event_loop, run_async
+from app.telemetry.tracer import Tracer
 
 
 async def _runtime(with_store: bool = True):
@@ -37,11 +43,31 @@ async def _runtime(with_store: bool = True):
     embeddings = EmbeddingClient(settings, llm_http)
     chat = ChatClient(settings, llm_http)
     retriever = HybridRetriever(settings, store, embeddings) if store is not None else None
-    return settings, cache, http, llm_http, store, client, embeddings, chat, retriever
+    engine = store.engine if isinstance(store, PostgresIndexStore) else None
+    cache_backend = await create_cache_backend(settings)
+    semantic_cache = (
+        create_semantic_cache(settings, engine, cache_backend) if store is not None else None
+    )
+    tracer = Tracer(settings, llm_http)
+    return (
+        settings,
+        cache,
+        http,
+        llm_http,
+        store,
+        client,
+        embeddings,
+        chat,
+        retriever,
+        semantic_cache,
+        tracer,
+        cache_backend,
+    )
 
 
 async def run_ingest(tickers: list[str] | None) -> int:
-    settings, cache, http, llm_http, store, client, *_ = await _runtime(with_store=False)
+    runtime = await _runtime(with_store=False)
+    settings, cache, http, llm_http, store, client, *_, cache_backend = runtime
     try:
         result = await IngestService(settings, client, cache).ingest_tickers(tickers)
         print(json.dumps(result.model_dump(mode="json"), indent=2))
@@ -49,12 +75,14 @@ async def run_ingest(tickers: list[str] | None) -> int:
     finally:
         await http.aclose()
         await llm_http.aclose()
+        await cache_backend.close()
         if store is not None:
             await store.close()
 
 
 async def run_index(tickers: list[str] | None) -> int:
-    settings, cache, http, llm_http, store, client, embeddings, *_ = await _runtime()
+    runtime = await _runtime()
+    settings, cache, http, llm_http, store, client, embeddings, *_, cache_backend = runtime
     try:
         service = IndexService(settings, client, cache, store, embeddings)
         result = await service.index_tickers(tickers)
@@ -63,19 +91,61 @@ async def run_index(tickers: list[str] | None) -> int:
     finally:
         await http.aclose()
         await llm_http.aclose()
+        await cache_backend.close()
         await store.close()
 
 
 async def run_query(ticker: str, question: str) -> int:
-    settings, cache, http, llm_http, store, client, _, chat, retriever = await _runtime()
+    (
+        settings,
+        cache,
+        http,
+        llm_http,
+        store,
+        client,
+        embeddings,
+        chat,
+        retriever,
+        semantic_cache,
+        tracer,
+        cache_backend,
+    ) = await _runtime()
     try:
-        agent = FilingAgent(settings, client, cache, retriever, chat)
-        result = await agent.aquery(ticker, question)
+        guarded = inspect_prompt(question, ticker)
+        if guarded.action == "reject":
+            result = {
+                "status": "abstain",
+                "ticker": guarded.cleaned_ticker or ticker,
+                "abstain_reason": "unsupported_question",
+            }
+            print(json.dumps(result, indent=2))
+            return 0
+        agent = FilingAgent(settings, client, cache, retriever, chat, tracer)
+        service = QueryService(settings, agent, embeddings, semantic_cache, tracer)
+        result = await service.aquery(guarded.cleaned_ticker, guarded.cleaned_text)
         print(json.dumps(result.model_dump(mode="json"), indent=2))
         return 0
     finally:
         await http.aclose()
         await llm_http.aclose()
+        await cache_backend.close()
+        await store.close()
+
+
+async def run_eval_command(live: bool) -> int:
+    runtime = await _runtime()
+    settings, cache, http, llm_http, store, client, _, chat, retriever, _, tracer, cache_backend = (
+        runtime
+    )
+    try:
+        agent = FilingAgent(settings, client, cache, retriever, chat, tracer)
+        result = await run_eval(agent, settings, live=live)
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("passed") else 1
+    finally:
+        await http.aclose()
+        await llm_http.aclose()
+        await cache_backend.close()
         await store.close()
 
 
@@ -90,6 +160,8 @@ def main() -> None:
     query = sub.add_parser("query", help="Ask a grounded question for one ticker")
     query.add_argument("--ticker", required=True)
     query.add_argument("--question", required=True)
+    eval_parser = sub.add_parser("eval", help="Run golden-set, abstention, and red-team gates")
+    eval_parser.add_argument("--live", action="store_true", help="Score the 40-question set live")
     serve = sub.add_parser("serve", help="Run the FastAPI server")
     serve.add_argument("--host", default=None)
     serve.add_argument("--port", type=int, default=None)
@@ -100,6 +172,8 @@ def main() -> None:
         raise SystemExit(asyncio.run(run_index(args.tickers)))
     if args.command == "query":
         raise SystemExit(asyncio.run(run_query(args.ticker, args.question)))
+    if args.command == "eval":
+        raise SystemExit(asyncio.run(run_eval_command(args.live)))
     if args.command == "serve":
         run_serve(args.host, args.port)
         return

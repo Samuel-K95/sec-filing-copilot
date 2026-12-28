@@ -1,0 +1,44 @@
+[
+  {
+    "id": "a01",
+    "kind": "decomposition",
+    "ticker": "AAPL",
+    "question": "How did Apple revenue change year over year and what does MD&A say about it?",
+    "expected_jobs": ["narrative", "numeric"]
+  },
+  {
+    "id": "a02",
+    "kind": "decomposition",
+    "ticker": "NVDA",
+    "question": "How did NVIDIA revenue change versus the prior year and what risks does MD&A cite?",
+    "expected_jobs": ["narrative", "numeric"]
+  },
+  {
+    "id": "a03",
+    "kind": "decomposition",
+    "ticker": "MSFT",
+    "question": "How did Microsoft revenue change year over year according to filings and XBRL?",
+    "expected_jobs": ["narrative", "numeric"]
+  },
+  {
+    "id": "a04",
+    "kind": "decomposition",
+    "ticker": "JPM",
+    "question": "How did JPMorgan net income change year over year and what does MD&A say?",
+    "expected_jobs": ["narrative", "numeric"]
+  },
+  {
+    "id": "a05",
+    "kind": "comparison",
+    "ticker": "ALL",
+    "question": "Compare supply chain risks across the indexed companies.",
+    "expected_tickers": ["AAPL", "NVDA", "MSFT", "JPM"]
+  },
+  {
+    "id": "a06",
+    "kind": "followup",
+    "ticker": "AAPL",
+    "question": "What XBRL figure supports that?",
+    "requires_memory": true
+  }
+]

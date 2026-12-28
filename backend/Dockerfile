@@ -15,6 +15,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
+COPY evals ./evals
 RUN uv sync --frozen --no-dev \
     && mkdir -p /data/cache \
     && chown -R appuser:appuser /app /data
