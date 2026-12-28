@@ -53,6 +53,11 @@ async def _issue_session(
     return user.public()
 
 
+def _frontend_redirect(settings: Settings, path: str) -> str:
+    base = (settings.frontend_base_url or settings.public_base_url).rstrip("/")
+    return f"{base}{path}"
+
+
 def _normalize_email(email: str) -> str:
     value = email.strip().lower()
     if not EMAIL_RE.match(value):
@@ -171,13 +176,13 @@ async def oauth_callback(
     settings = _settings(request)
     expected = request.cookies.get("copilot_oauth_state")
     if not code or not state or not expected or state != expected:
-        raise HTTPException(status_code=400, detail="invalid oauth state")
+        return RedirectResponse(_frontend_redirect(settings, "/login?error=oauth"), status_code=302)
     if provider not in {"google", "github"}:
         raise HTTPException(status_code=404, detail="unknown oauth provider")
     try:
         profile = await fetch_oauth_profile(settings, request.app.state.llm_http, provider, code)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail="oauth login failed") from exc
+    except Exception:
+        return RedirectResponse(_frontend_redirect(settings, "/login?error=oauth"), status_code=302)
     user = await store.get_oauth_user(provider, profile["provider_user_id"])
     if user is None:
         user = await store.get_user_by_email(profile["email"])
@@ -189,7 +194,7 @@ async def oauth_callback(
                 is_admin=await _admin_flag(store, settings, profile["email"]),
             )
         await store.link_oauth(user.id, provider, profile["provider_user_id"])
-    redirect = RedirectResponse("/app", status_code=302)
+    redirect = RedirectResponse(_frontend_redirect(settings, "/app"), status_code=302)
     await _issue_session(redirect, store, settings, user)
     _clear_cookie(redirect, "copilot_oauth_state")
     return redirect

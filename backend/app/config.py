@@ -77,6 +77,7 @@ class Settings(BaseSettings):
     session_ttl_seconds: int = Field(default=1_209_600, ge=300)
     admin_email: str = ""
     public_base_url: str = "http://localhost:8080"
+    frontend_base_url: str = "http://localhost:3000"
     google_client_id: str = ""
     google_client_secret: str = ""
     github_client_id: str = ""

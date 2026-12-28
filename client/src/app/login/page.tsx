@@ -1,16 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/toast";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { OAuthButtons } from "@/components/oauth-buttons";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (searchParams.get("error") === "oauth") {
+      toast({
+        tone: "error",
+        title: "Google sign-in failed",
+        description: "Try again, or sign in with email and password.",
+      });
+    }
+  }, [searchParams, toast]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,7 +83,7 @@ export default function LoginPage() {
       </div>
       <main className="w-full max-w-sm p-8 border border-border rounded-xl bg-card shadow-sm">
         <div className="mb-8">
-          <p className="text-xs font-semibold tracking-widest uppercase text-accent mb-2">SEC Filing Copilot</p>
+          <Link href="/" className="text-xs font-semibold tracking-widest uppercase text-accent mb-2 inline-block">Cited</Link>
           <h1 className="text-2xl font-bold">Sign in</h1>
           <p className="text-muted-foreground mt-1 text-sm">Open your private filing research threads.</p>
         </div>
@@ -98,8 +118,11 @@ export default function LoginPage() {
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Sign in
           </button>
-          
         </form>
+
+        <div className="mt-6">
+          <OAuthButtons />
+        </div>
 
         <div className="mt-8 space-y-4 text-center text-sm text-muted-foreground">
           <p>No account? <Link href="/register" className="text-accent hover:underline">Create one</Link></p>

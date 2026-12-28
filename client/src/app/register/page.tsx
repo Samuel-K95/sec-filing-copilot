@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/toast";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { OAuthButtons } from "@/components/oauth-buttons";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -64,7 +65,7 @@ export default function RegisterPage() {
       </div>
       <main className="w-full max-w-sm p-8 border border-border rounded-xl bg-card shadow-sm">
         <div className="mb-8">
-          <p className="text-xs font-semibold tracking-widest uppercase text-accent mb-2">SEC Filing Copilot</p>
+          <Link href="/" className="text-xs font-semibold tracking-widest uppercase text-accent mb-2 inline-block">Cited</Link>
           <h1 className="text-2xl font-bold">Create account</h1>
           <p className="text-muted-foreground mt-1 text-sm">The first registered user becomes the admin for ingest and index.</p>
         </div>
@@ -110,8 +111,11 @@ export default function RegisterPage() {
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Create account
           </button>
-          
         </form>
+
+        <div className="mt-6">
+          <OAuthButtons />
+        </div>
 
         <div className="mt-8 space-y-4 text-center text-sm text-muted-foreground">
           <p>Already registered? <Link href="/login" className="text-accent hover:underline">Sign in</Link></p>

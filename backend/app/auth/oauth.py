@@ -29,6 +29,7 @@ def authorize_url(settings: Settings, provider: str, state: str) -> str:
                 "scope": "openid email profile",
                 "state": state,
                 "access_type": "online",
+                "prompt": "select_account",
             }
         )
         return f"{GOOGLE_AUTH}?{query}"
@@ -67,6 +68,8 @@ async def fetch_oauth_profile(
         email = str(profile.get("email") or "").lower()
         if not email:
             raise ValueError("Google account did not return an email")
+        if profile.get("email_verified") is False:
+            raise ValueError("Google email is not verified")
         return {
             "provider_user_id": str(profile.get("sub") or email),
             "email": email,

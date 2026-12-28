@@ -25,7 +25,7 @@ def test_landing_page_is_factual(api_client: TestClient) -> None:
     response = api_client.get("/")
     assert response.status_code == 200
     text = response.text
-    assert "Filing & Risk Intelligence Copilot" in text
+    assert "Cited" in text
     assert "10-K" in text and "10-Q" in text
     assert "XBRL" in text
     assert "accession" in text
@@ -49,6 +49,47 @@ def test_oauth_buttons_hidden_without_credentials(api_client: TestClient) -> Non
     assert payload == {"google": False, "github": False}
     missing = api_client.get("/v1/auth/oauth/google", follow_redirects=False)
     assert missing.status_code == 404
+
+
+def test_google_oauth_start_redirects_when_configured(api_client: TestClient) -> None:
+    settings = api_client.app.state.settings
+    settings.google_client_id = "google-client"
+    settings.google_client_secret = "google-secret"
+    payload = api_client.get("/v1/auth/providers").json()
+    assert payload["google"] is True
+    start = api_client.get("/v1/auth/oauth/google", follow_redirects=False)
+    assert start.status_code == 302
+    assert "accounts.google.com" in start.headers["location"]
+    assert "google-client" in start.headers["location"]
+    assert start.cookies.get("copilot_oauth_state")
+
+
+def test_google_oauth_callback_creates_session(api_client: TestClient, monkeypatch) -> None:
+    settings = api_client.app.state.settings
+    settings.google_client_id = "google-client"
+    settings.google_client_secret = "google-secret"
+    settings.frontend_base_url = "http://localhost:3000"
+
+    async def fake_profile(*_args, **_kwargs) -> dict[str, str]:
+        return {
+            "provider_user_id": "google-user-1",
+            "email": "google.user@example.com",
+            "display_name": "Google User",
+        }
+
+    monkeypatch.setattr("app.api.auth_routes.fetch_oauth_profile", fake_profile)
+    start = api_client.get("/v1/auth/oauth/google", follow_redirects=False)
+    state = start.cookies.get("copilot_oauth_state")
+    callback = api_client.get(
+        f"/v1/auth/oauth/google/callback?code=test-code&state={state}",
+        follow_redirects=False,
+    )
+    assert callback.status_code == 302
+    assert callback.headers["location"] == "http://localhost:3000/app"
+    me = api_client.get("/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == "google.user@example.com"
+    assert me.json()["is_admin"] is True
 
 
 def test_register_login_and_me(api_client: TestClient) -> None:

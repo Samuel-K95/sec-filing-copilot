@@ -5,15 +5,19 @@ const oauthNode = document.getElementById("oauth-buttons");
 
 async function loadProviders() {
   if (!oauthNode) return;
-  const providers = await fetch("/v1/auth/providers").then((response) => response.json());
-  const buttons = [];
-  if (providers.google) {
-    buttons.push('<a class="button ghost" href="/v1/auth/oauth/google">Continue with Google</a>');
+  try {
+    const providers = await fetch("/v1/auth/providers").then((response) => response.json());
+    const buttons = [];
+    if (providers.google) {
+      buttons.push('<a class="button ghost" href="/v1/auth/oauth/google">Continue with Google</a>');
+    }
+    if (providers.github) {
+      buttons.push('<a class="button ghost" href="/v1/auth/oauth/github">Continue with GitHub</a>');
+    }
+    oauthNode.innerHTML = buttons.join("");
+  } catch (_error) {
+    oauthNode.innerHTML = '<a class="button ghost" href="/v1/auth/oauth/google">Continue with Google</a>';
   }
-  if (providers.github) {
-    buttons.push('<a class="button ghost" href="/v1/auth/oauth/github">Continue with GitHub</a>');
-  }
-  oauthNode.innerHTML = buttons.join("");
 }
 
 if (loginForm) {
