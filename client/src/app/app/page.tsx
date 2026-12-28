@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { backendUrl } from "@/lib/backend";
 
 async function getUser() {
   const c = await cookies();
@@ -8,7 +9,7 @@ async function getUser() {
   if (!token) return null;
 
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/auth/me", {
+    const res = await fetch(backendUrl("/v1/auth/me"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return null;
@@ -24,7 +25,7 @@ async function getThreads() {
   if (!token) return [];
 
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/threads", {
+    const res = await fetch(backendUrl("/v1/threads"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return [];
@@ -40,7 +41,7 @@ async function getTickers() {
   if (!token) return { indexed: [], seed: [] };
 
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/tickers", {
+    const res = await fetch(backendUrl("/v1/tickers"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return { indexed: [], seed: [] };

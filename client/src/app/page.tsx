@@ -3,12 +3,13 @@ import { cookies } from "next/headers";
 import { FileText, CheckCircle, Shield, BarChart3, Lock, Zap, FileSearch, Scale } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LandingFooterAction, LandingHeroActions, LandingNav } from "@/components/landing-actions";
+import { backendUrl } from "@/lib/backend";
 
 async function isSignedIn() {
   const token = (await cookies()).get("copilot_session")?.value;
   if (!token) return false;
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/auth/me", {
+    const res = await fetch(backendUrl("/v1/auth/me"), {
       headers: { Cookie: `copilot_session=${token}` },
       cache: "no-store",
     });

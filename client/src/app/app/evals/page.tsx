@@ -2,10 +2,11 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { backendUrl } from "@/lib/backend";
 
 async function getEvals(token: string) {
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/evals/latest", {
+    const res = await fetch(backendUrl("/v1/evals/latest"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return null;
@@ -17,7 +18,7 @@ async function getEvals(token: string) {
 
 async function getTelemetry(token: string) {
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/telemetry", {
+    const res = await fetch(backendUrl("/v1/telemetry"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return null;
@@ -29,7 +30,7 @@ async function getTelemetry(token: string) {
 
 async function getUser(token: string) {
   try {
-    const res = await fetch("http://127.0.0.1:8080/v1/auth/me", {
+    const res = await fetch(backendUrl("/v1/auth/me"), {
       headers: { Cookie: `copilot_session=${token}` },
     });
     if (!res.ok) return null;
