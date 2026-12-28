@@ -1,0 +1,16 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "16px", "primaryColor": "#e8f1fb", "primaryTextColor": "#102033", "primaryBorderColor": "#2b5f8a", "lineColor": "#334155", "secondaryColor": "#eef6ee", "tertiaryColor": "#fff4e5", "clusterBkg": "#f8fafc"}}}%%
+flowchart TD
+    ui["Next.js chat or FastAPI UI"] --> auth["Session cookie + CSRF"]
+    auth --> guard["Input guardrails"]
+    guard -->|reject| refuse["Refuse / abstain"]
+    guard -->|pass| intent{"Intent"}
+    intent -->|chat| converse["Conversation reply"]
+    intent -->|refuse| refuse
+    intent -->|filing| rewrite["Follow-up rewrite<br/>session ticker stays locked"]
+    rewrite --> cache{"Semantic cache"}
+    cache -->|hit| cited["Cited answer or abstain"]
+    cache -->|miss| supervisor["LangGraph filing supervisor"]
+    supervisor --> cited
+    converse --> persist["Thread history"]
+    refuse --> persist
+    cited --> persist

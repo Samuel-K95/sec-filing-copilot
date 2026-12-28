@@ -1,0 +1,15 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "16px", "primaryColor": "#e8f1fb", "primaryTextColor": "#102033", "primaryBorderColor": "#2b5f8a", "lineColor": "#334155", "secondaryColor": "#eef6ee", "tertiaryColor": "#fff4e5"}}}%%
+flowchart TD
+    startNode["planning"] --> route{"Route"}
+    route -->|unsupported| abstainNode["abstain"]
+    route -->|narrative / numeric / mixed| split["decomposing"]
+    split --> web["searching_web"]
+    web --> research["researching"]
+    research --> critic["checking_evidence"]
+    critic -->|weak evidence, retry left| research
+    critic -->|no usable filing or XBRL evidence| abstainNode
+    critic -->|evidence ready| synth["synthesizing"]
+    synth --> verify["verifying"]
+    verify -->|citations pass| persistNode["persist"]
+    verify -->|citation_failed after retry| abstainNode
+    persistNode --> doneNode["Cited answer"]

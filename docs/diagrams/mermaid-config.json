@@ -1,0 +1,16 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Arial, sans-serif",
+    "fontSize": "16px",
+    "primaryColor": "#e8f1fb",
+    "primaryTextColor": "#102033",
+    "primaryBorderColor": "#2b5f8a",
+    "lineColor": "#334155"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "padding": 16
+  }
+}
