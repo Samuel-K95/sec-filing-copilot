@@ -12,6 +12,7 @@ from app.db.store import IndexStore
 from app.edgar.cache import DiskCache
 from app.edgar.client import EdgarClient
 from app.edgar.ingest import IngestService
+from app.edgar.sync import SyncService
 from app.indexing.indexer import IndexService
 from app.llm.crypto import decrypt_secret
 from app.llm.runtime import (
@@ -47,6 +48,10 @@ def get_store(request: Request) -> IndexStore:
 
 def get_index_service(request: Request) -> IndexService:
     return request.app.state.index_service
+
+
+def get_sync_service(request: Request) -> SyncService:
+    return request.app.state.sync_service
 
 
 def get_retriever(request: Request) -> HybridRetriever:

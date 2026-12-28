@@ -343,7 +343,15 @@ class FilingAgent:
             )
         sections = _normalize_sections(decision.sections, question) or _default_sections()
         concepts = resolve_concepts(question, decision.concepts) or resolve_concepts(question)
-        tickers = detect_tickers(question, state["ticker"])
+        universe = None
+        if is_all_scope(state["ticker"]):
+            indexed = await self.retriever.store.list_tickers()
+            universe = []
+            for ticker in [*self.settings.seed_ticker_list, *indexed]:
+                value = ticker.strip().upper()
+                if value and value not in universe:
+                    universe.append(value)
+        tickers = detect_tickers(question, state["ticker"], universe)
         memory = parse_memory(state.get("memory") or {})
         if not memory_is_usable(
             memory,

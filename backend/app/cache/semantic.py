@@ -39,6 +39,7 @@ class SemanticCache(Protocol):
     async def store(
         self, ticker: str, question: str, embedding: list[float], response: QueryResponse
     ) -> None: ...
+    async def invalidate(self, ticker: str) -> None: ...
     async def ping(self) -> bool: ...
 
 
@@ -120,6 +121,10 @@ class MemorySemanticCache:
                 model=cache_scope(),
             )
         )
+
+    async def invalidate(self, ticker: str) -> None:
+        needle = ticker.upper()
+        self.entries = [entry for entry in self.entries if entry.ticker != needle]
 
     async def ping(self) -> bool:
         return True
@@ -212,6 +217,14 @@ class PostgresSemanticCache:
                     )
                 )
 
+    async def invalidate(self, ticker: str) -> None:
+        async with self.session_factory() as session:
+            async with session.begin():
+                await session.execute(
+                    text("DELETE FROM query_cache WHERE ticker = :ticker"),
+                    {"ticker": ticker.upper()},
+                )
+
     async def ping(self) -> bool:
         try:
             async with self.engine.connect() as conn:
@@ -270,13 +283,21 @@ class RedisSemanticCache:
         }
         encoded = json.dumps(payload)
         scope = cache_scope()
-        await self.backend.set(
-            _exact_key(ticker, question, scope), stored.model_dump_json(), self.ttl
-        )
+        exact_key = _exact_key(ticker, question, scope)
+        await self.backend.set(exact_key, stored.model_dump_json(), self.ttl)
         semantic_key = _semantic_key(ticker, scope)
         await self.backend.lpush(semantic_key, encoded)
         await self.backend.ltrim(semantic_key, 0, self.max_entries - 1)
         await self.backend.expire(semantic_key, self.ttl)
+        index_key = _exact_index_key(ticker, scope)
+        await self.backend.lpush(index_key, exact_key)
+        await self.backend.expire(index_key, self.ttl)
+
+    async def invalidate(self, ticker: str) -> None:
+        scope = cache_scope()
+        index_key = _exact_index_key(ticker, scope)
+        exact_keys = await self.backend.lrange(index_key, 0, -1)
+        await self.backend.delete(*exact_keys, _semantic_key(ticker, scope), index_key)
 
     async def ping(self) -> bool:
         return await self.backend.ping()
@@ -325,6 +346,10 @@ def _exact_key(ticker: str, question: str, model: str) -> str:
 
 def _semantic_key(ticker: str, model: str) -> str:
     return f"query:semantic:{ticker.upper()}:{model}"
+
+
+def _exact_index_key(ticker: str, model: str) -> str:
+    return f"query:exact-index:{ticker.upper()}:{model}"
 
 
 def _response_from_json(raw: str | None) -> QueryResponse | None:

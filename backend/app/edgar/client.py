@@ -99,6 +99,16 @@ class EdgarClient:
             raise UnknownTickerError(f"Unknown ticker: {ticker}")
         return identity
 
+    async def refresh_company(self, ticker: str) -> CompanyIdentity:
+        self.cache.invalidate("sec/company_tickers.json")
+        self._ticker_index = None
+        identity = await self.resolve_company(ticker)
+        cik = identity.cik
+        self.cache.invalidate(f"sec/submissions/CIK{cik}.json")
+        self.cache.invalidate(f"sec/companyfacts/CIK{cik}.json")
+        self.cache.invalidate_prefix(f"sec/filings/{cik}")
+        return identity
+
     async def get_submissions(self, cik: str) -> tuple[dict[str, Any], CachedArtifact]:
         cik = normalize_cik(cik)
         url = SUBMISSIONS_URL.format(cik=cik)

@@ -18,6 +18,8 @@ async def test_memory_cache_hits_near_duplicate(settings: Settings) -> None:
     assert hit is not None
     assert hit.cache_hit is True
     assert miss is None
+    await cache.invalidate("AAPL")
+    assert await cache.lookup("AAPL", [1.0, 0.0]) is None
 
 
 async def test_memory_cache_skips_insufficient_evidence(settings: Settings) -> None:

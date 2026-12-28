@@ -77,6 +77,23 @@ class DiskCache:
             return None
         return data_path.read_bytes()
 
+    def invalidate(self, key: str) -> None:
+        data_path, meta_path = self._paths(key)
+        data_path.unlink(missing_ok=True)
+        meta_path.unlink(missing_ok=True)
+
+    def invalidate_prefix(self, prefix: str) -> None:
+        safe = prefix.replace("\\", "/").lstrip("/")
+        root = self.root / safe
+        if root.is_file():
+            self.invalidate(safe)
+            return
+        if not root.exists():
+            return
+        for path in root.rglob("*"):
+            if path.is_file():
+                path.unlink(missing_ok=True)
+
     def writable(self) -> bool:
         probe = self.root / ".write_probe"
         try:

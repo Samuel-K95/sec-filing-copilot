@@ -14,6 +14,7 @@ from app.edgar.cache import DiskCache
 from app.edgar.client import EdgarClient
 from app.edgar.ingest import IngestService
 from app.edgar.rate_limiter import TokenBucketRateLimiter
+from app.edgar.sync import SyncService
 from app.evals.runner import run_eval
 from app.guardrails import inspect_prompt
 from app.indexing.indexer import IndexService
@@ -78,6 +79,37 @@ async def run_ingest(tickers: list[str] | None) -> int:
         await cache_backend.close()
         if store is not None:
             await store.close()
+
+
+async def run_sync(tickers: list[str] | None) -> int:
+    runtime = await _runtime()
+    (
+        settings,
+        cache,
+        http,
+        llm_http,
+        store,
+        client,
+        embeddings,
+        _chat,
+        _retriever,
+        semantic_cache,
+        _tracer,
+        cache_backend,
+    ) = runtime
+    try:
+        ingest = IngestService(settings, client, cache)
+        index = IndexService(settings, client, cache, store, embeddings)
+        result = await SyncService(
+            settings, client, ingest, index, store, semantic_cache
+        ).sync_tickers(tickers)
+        print(json.dumps(result.model_dump(mode="json"), indent=2))
+        return 0 if result.status in {"ok", "partial"} else 1
+    finally:
+        await http.aclose()
+        await llm_http.aclose()
+        await cache_backend.close()
+        await store.close()
 
 
 async def run_index(tickers: list[str] | None) -> int:
@@ -157,6 +189,12 @@ def main() -> None:
     ingest.add_argument("--tickers", nargs="*", help="Tickers to ingest; defaults to SEED_TICKERS")
     index = sub.add_parser("index", help="Parse, chunk, embed, and index cached filings")
     index.add_argument("--tickers", nargs="*", help="Tickers to index; defaults to SEED_TICKERS")
+    sync = sub.add_parser("sync", help="Refresh SEC sources, then ingest and index")
+    sync.add_argument(
+        "--tickers",
+        nargs="*",
+        help="Tickers to sync; defaults to seed tickers plus already indexed tickers",
+    )
     query = sub.add_parser("query", help="Ask a grounded question for one ticker")
     query.add_argument("--ticker", required=True)
     query.add_argument("--question", required=True)
@@ -170,6 +208,8 @@ def main() -> None:
         raise SystemExit(asyncio.run(run_ingest(args.tickers)))
     if args.command == "index":
         raise SystemExit(asyncio.run(run_index(args.tickers)))
+    if args.command == "sync":
+        raise SystemExit(asyncio.run(run_sync(args.tickers)))
     if args.command == "query":
         raise SystemExit(asyncio.run(run_query(args.ticker, args.question)))
     if args.command == "eval":

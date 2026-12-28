@@ -57,9 +57,11 @@ def session_tickers(primary: str, universe: list[str] | None = None) -> list[str
     return [primary.upper()]
 
 
-def detect_tickers(question: str, primary: str) -> list[str]:
+def detect_tickers(
+    question: str, primary: str, universe: list[str] | None = None
+) -> list[str]:
     del question
-    return session_tickers(primary)
+    return session_tickers(primary, universe)
 
 
 def decompose_jobs(
